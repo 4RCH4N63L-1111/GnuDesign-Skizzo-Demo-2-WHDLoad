@@ -41,9 +41,9 @@ With a printer connected to the parallel port and switched on, the demo
 prints text while it runs: a header from the intro, then a new message
 each time the music starts its next module (19 of them, from Sportsman
 and Tax). The routine addresses the port directly and does nothing if no
-printer is ready; the slave leaves it unchanged, so it should print under
-WHDLoad on a real Amiga too (not tested with a printer). If the printout looks wrong, the demo suggests Epson
-mode.
+printer is ready; the slave leaves it unchanged, so it should print
+under WHDLoad on a real Amiga too (not tested with a printer). If the
+printout looks wrong, the demo suggests Epson mode.
 
 Hidden part: on the end picture show, press both mouse buttons, let go,
 then press fire on the joystick in port 2 (read from the code, not yet
