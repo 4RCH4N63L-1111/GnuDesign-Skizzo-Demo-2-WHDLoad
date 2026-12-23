@@ -1,0 +1,4 @@
+Echo "Skizzo2 WHDLoad test"
+CD DH0:Skizzo2
+DH0:C/WHDLoad Skizzo2.slave PRELOAD CoreDump NoReq
+Echo "WHDLoad returned"

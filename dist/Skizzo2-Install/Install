@@ -1,0 +1,128 @@
+;================================================================================
+; Installer script for "Skizzo Demo 2" by Gnu Design (1993), WHDLoad install 1.0
+; installed by 4RCH4N63L-1111
+;
+; Needs Installer 43.3+ and WHDLoad (with DIC in the path for floppy installs).
+; The four disks have AmigaDOS sectors but no filesystem (the demo uses its
+; own file system), so they are copied as raw images with DIC, or taken from
+; ADF files.
+;================================================================================
+
+(set #version "1.0")
+(set #name "Skizzo2")
+(set #title "Skizzo Demo 2")
+(set #slave "Skizzo2.slave")
+(set #imagesize 901120)
+(set #disks 4)
+
+(if (< @installer-version (+ (* 43 65536) 3))
+  (abort "This installation needs Installer version 43.3 or newer.\n\nIt is on Aminet: util/misc/Installer-43_3.lha")
+)
+
+(welcome
+  ("Welcome to the WHDLoad install of\n\n\"%s\" by Gnu Design (1993)\n\nVersion %s" #title #version)
+)
+
+;------------------------------------------------------------------ WHDLoad check
+(if (= 0 (exists "C:WHDLoad" (noreq)))
+  (if (= 0 (run "Which WHDLoad >NIL:"))
+    (message "\nWHDLoad was not found in C: or the path.\n\nThe demo will be installed anyway, but you need WHDLoad to run it. Get it from http://www.whdload.de")
+  )
+)
+
+;------------------------------------------------------------------ destination
+(set #dest
+  (askdir
+    (prompt ("Where should \"%s\" be installed?\n\nA drawer \"%s\" will be created there." #title #name))
+    (help @askdir-help)
+    (default @default-dest)
+  )
+)
+(set @default-dest #dest)
+(set #dest (tackon #dest #name))
+
+(if (exists #dest)
+  (if (= 0
+        (askbool
+          (prompt ("\"%s\" already exists.\n\nInstall over it? Files of an earlier install are replaced." #dest))
+          (help @askbool-help)
+          (choices "Replace" "Quit")
+        ))
+    (exit (quiet))
+  )
+  (makedir #dest (help @makedir-help) (infos))
+)
+
+;------------------------------------------------------------------ program files
+(copyfiles
+  (prompt "Copying the slave")
+  (help @copyfiles-help)
+  (source #slave)
+  (dest #dest)
+)
+(copyfiles
+  (prompt "Copying the ReadMe")
+  (help @copyfiles-help)
+  (source "ReadMe")
+  (dest #dest)
+)
+(copyfiles
+  (prompt "Copying the icon")
+  (help @copyfiles-help)
+  (source ("%s.info" #name))
+  (dest #dest)
+)
+
+;------------------------------------------------------------------ disk images
+(set #source
+  (askchoice
+    (prompt "Where are the four demo disks?")
+    (help "DIC reads each original floppy in DF0: and writes it to \"disk.1\" .. \"disk.4\".\n\nIf you already have the disks as ADF files (901120 bytes each, not DMS), pick the second choice and select them one after the other.")
+    (choices "Original floppy disks in DF0:" "ADF disk image files")
+    (default 0)
+  )
+)
+
+(set #n 1)
+(set #adfdir "")
+(while (<= #n #disks)
+  (if (= #source 0)
+    (
+      (message ("\nInsert \"%s\" disk %ld into DF0:\n\nThe disks have no AmigaDOS filesystem, so Workbench may show them as \"DF0:????\", NDOS or BAD. That is normal." #title #n))
+      (working ("Reading disk %ld with DIC" #n))
+      (if (<> 0 (run ("CD \"%s\"\nDIC FD=%ld LD=%ld SIZE=%ld PEDANTIC >CON:0/20/640/100/DIC/AUTO/CLOSE" #dest #n #n #imagesize)))
+        (abort ("DIC could not read disk %ld.\n\nClean the drive and try again, or install from ADF files." #n))
+      )
+    )
+    (
+      (set #adf
+        (askfile
+          (prompt ("Select the ADF file of disk %ld (901120 bytes)" #n))
+          (help @askfile-help)
+          (default #adfdir)
+        )
+      )
+      (set #adfdir (pathonly #adf))
+      (if (<> #imagesize (getsize #adf))
+        (abort ("\"%s\" is not a plain 880K ADF (it is %ld bytes, expected %ld).\n\nUnpack DMS or zipped images first." #adf (getsize #adf) #imagesize))
+      )
+      (copyfiles
+        (prompt ("Copying disk image %ld" #n))
+        (help @copyfiles-help)
+        (source #adf)
+        (dest #dest)
+        (newname ("disk.%ld" #n))
+      )
+    )
+  )
+  (if (<> #imagesize (getsize (tackon #dest ("disk.%ld" #n))))
+    (abort ("The image of disk %ld in \"%s\" is incomplete.\n\nPlease run the installer again." #n #dest))
+  )
+  (set #n (+ #n 1))
+)
+
+;------------------------------------------------------------------ done
+(set @default-dest #dest)
+(exit
+  ("\"%s\" is installed in\n\n%s\n\nDouble-click its icon to start. F10 quits back to Workbench." #title #dest)
+)

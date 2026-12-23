@@ -1,0 +1,70 @@
+Skizzo Demo 2 - WHDLoad install 1.0
+===================================
+
+Demo:       Skizzo Demo 2 by Gnu Design (4 disks)
+Released:   1993
+Installed:  4RCH4N63L-1111, 23.12.2026
+
+Requirements
+------------
+ - WHDLoad 10 or newer (in C: or the path)
+ - 512K chip memory plus at least 512K of other memory; for WHDLoad's
+   PRELOAD of the four disk images (3.5 MB) more is better but not needed
+ - Kickstart 2.0 or newer (needed by WHDLoad; the demo itself runs without
+   the operating system)
+ - any CPU from 68000 to 68060, OCS, ECS or AGA. The demo is not A1200
+   only: the original disks also play through on a 1 MB A500
+ - the four original disks, or ADF images of them (901120 bytes each)
+
+Installing
+----------
+Double-click "Install". You can install either from the original floppies
+in DF0: (needs DIC from the WHDLoad package in the path) or from ADF files.
+The disks are copied to "disk.1" .. "disk.4" in the new "Skizzo2" drawer.
+
+The disks have standard sectors but no AmigaDOS filesystem: the demo uses
+Tax's own file system. Workbench shows them as "DF0:????", NDOS or BAD,
+which is normal.
+
+Quitting
+--------
+Press F10 to quit the demo and return to Workbench at any time. The end
+picture show (and the hidden part after it) loop forever, as in the
+original.
+
+Skip keys of the original still work: fire on port 1 at the NOTE screen
+skips the intro, the left mouse button skips the intro logo.
+
+What the slave does
+-------------------
+ - loads files from the disk images through the demo's own loader (Tax's
+   "Protection & Trackloader System V5.1") instead of reading the floppy
+   drives: sectors are read with WHDLoad, decrypted and checksummed as
+   before; disk changes go straight to the right image
+ - if the disk images were installed in the wrong order, WHDLoad quits with
+   a message saying which image is wrong
+ - sets up memory as the loader does on a 1 MB A500 (512K chip, 512K slow)
+ - keeps the keyboard interrupt on so the quit key works in every part
+ - fixes:
+   - the intro switched DMA off while its interrupt had just started a
+     blit, then waited for that blit forever (froze on fast machines; the
+     original also froze on an A1200 with fast RAM)
+   - the intro logo ("SKIZZO DEMO 2") is drawn in stages while the next
+     part loads. From floppy that took about 25 seconds; with instant
+     loading the logo was skipped. The intro now waits for the logo and
+     shows it for 5 seconds (the left mouse button still skips it)
+   - a counter effect in the main part kept writing into the screen data
+     of the part it started in; when the music switched to the next part
+     while it ran, it wrote into that part's data and crashed (68040)
+
+Tested
+------
+FS-UAE with WHDLoad 20.1; the whole demo plays to the end picture show on:
+ - A500, 68000, Kickstart 2.04, 512K chip + 2 MB fast
+ - A1200, Kickstart 3.1, 68020, 68030, 68040 and 68060, with fast RAM
+The original disks were compared on an A500 (Kickstart 1.3, 512K chip +
+512K slow) and an A1200 (68020, 2 MB chip).
+F10 was checked to return to Workbench in the intro and in the main part.
+The installer was run on Workbench 3.1 with Installer 43.3 and WHDLoad
+20.1, from ADF files (images identical to the originals) and from the
+floppy in DF0: with DIC; the demo starts from its icon.

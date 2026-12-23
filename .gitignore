@@ -1,0 +1,18 @@
+# third-party material: the demo disk, its unpacked parts and WHDLoad itself
+dl/
+*.adf
+*.dms
+*.DMS
+disk.[1-4]
+test/hd/C/
+test/hd/C.uaem
+test/hd/Skizzo2/
+# WHDLoad dumps
+.whdl_*
+# local notes and screenshots
+CLAUDE.md
+screengrab.png
+*.png
+__pycache__/
+# Kickstart ROMs (copyrighted)
+*.rom
