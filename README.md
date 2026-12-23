@@ -56,6 +56,28 @@ right through on a 1 MB A500 (68000, Kickstart 1.3, 512K chip + 512K slow).
 Press **F10** at any time to quit the demo and return to Workbench. The end
 picture show, and the hidden part after it, loop forever as in the original.
 
+## The hidden printer messages
+
+The demo has a secret most people never saw: if a printer is connected to the
+parallel port and switched on, the demo prints text while it runs. The intro
+prints a header, *"Gnu Design presents Skizzo Demo II – Keep your printer turned
+on for some more text"*, and the main part prints a new message each time the
+music moves on to its next module, 19 of them in all. In them Sportsman
+(graphics) and Tax (code) explain that the music is made of 20 modules timed to
+the graphics with the tracker's unused command 8, that it took Tax 3 hours with
+the Hardware Reference Manual to write the 20-line printer routine, give a tour
+of their home town, recommend *"Epson mode"* if the printout looks wrong, and
+end with *"STAY FRESH, STAY YOUNG, STAY ALIVE AND REMEMBER: YOU HATE TECHNO!!!"*
+
+The routine drives the parallel port hardware directly. It skips a message if the
+printer reports busy and stops when it reports paper out, so with no printer
+connected nothing happens. The slave leaves it unchanged, so on a real Amiga with a
+printer attached the messages should print under WHDLoad too (not tested with
+a printer). One message hints at a
+hidden part: on the end picture show, press both mouse buttons, let go, then
+press fire on the joystick (port 2); this starts the hidden part (found in the
+code; not yet tried in a test run).
+
 ## What the slave changes
 
 Loading:
